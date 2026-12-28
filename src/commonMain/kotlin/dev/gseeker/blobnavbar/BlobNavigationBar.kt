@@ -205,12 +205,11 @@ private fun BlobSelectionIndicator(
     val radius = with(LocalDensity.current) { 25.dp.toPx() }
     Canvas(modifier = Modifier.fillMaxSize()) {
         val width = size.width
-        val height = size.height
         val path = Path()
         when (pose) {
-            BlobPose.FIRST -> drawFirstPosePath(path, width, height, controlPointY, radius)
+            BlobPose.FIRST -> drawFirstPosePath(path, width, controlPointY, radius)
             BlobPose.MIDDLE -> drawMiddlePosePath(path, width, controlPointY, radius)
-            BlobPose.LAST -> drawLastPosePath(path, width, height, controlPointY, radius)
+            BlobPose.LAST -> drawLastPosePath(path, width, controlPointY, radius)
         }
         drawPath(path = path, color = color, style = Fill)
     }
@@ -219,7 +218,6 @@ private fun BlobSelectionIndicator(
 private fun drawFirstPosePath(
     path: Path,
     width: Float,
-    height: Float,
     controlPointY: Float,
     radius: Float
 ) {
@@ -238,10 +236,6 @@ private fun drawFirstPosePath(
         control.x + radius / 2, end.y,
         end.x, end.y
     )
-    path.lineTo(width, 0f)
-    path.lineTo(width, height)
-    path.lineTo(0f, height)
-    path.lineTo(0f, 0f)
     path.close()
 }
 
@@ -266,16 +260,12 @@ private fun drawMiddlePosePath(
         control.x + radius / 2, end.y,
         end.x, end.y
     )
-    path.lineTo(width, 0f)
-    path.lineTo(width, 80f)
-    path.lineTo(0f, 80f)
     path.close()
 }
 
 private fun drawLastPosePath(
     path: Path,
     width: Float,
-    height: Float,
     controlPointY: Float,
     radius: Float
 ) {
@@ -294,9 +284,5 @@ private fun drawLastPosePath(
         control.x - radius / 2, end.y,
         end.x, end.y
     )
-    path.lineTo(0f, 0f)
-    path.lineTo(0f, height)
-    path.lineTo(width, height)
-    path.lineTo(width, 0f)
     path.close()
 }
