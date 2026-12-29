@@ -1,0 +1,154 @@
+    <!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nav bar blob geometry</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d}}
+body{margin:0 auto;max-width:920px;padding:20px;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
+h1{font-size:22px;margin:0 0 12px}
+svg{width:100%;border:1px solid var(--line);border-radius:12px}
+svg text{fill:var(--fg);font-size:13px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+input[type=number]{width:100%;box-sizing:border-box;padding:5px}
+button{padding:4px 12px}
+button[aria-pressed=true]{background:#0F6E56;color:#fff}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}
+i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+#warn{color:#d1242f;min-height:21px}
+</style>
+</head>
+<body>
+<h1>Nav bar blob geometry</h1>
+<svg id="s" role="img" aria-label="The nav bar with the selected item’s blob and its construction lines"></svg>
+<div id="warn" aria-live="polite"></div>
+<div class="box">
+  <div class="row"><label for="p">Progress</label><input id="p" type="range" min="0" max="1" step="0.01" value="1" style="flex:1"><span id="po"></span></div>
+  <div class="row"><span>Selected position</span><span id="pos" class="row"></span></div>
+</div>
+<div class="box">
+  <div id="f" class="grid"></div>
+  <label class="row"><input type="checkbox" id="auto">Auto height, as in the app (bar height becomes the maximum)</label>
+</div>
+<table><thead><tr><th>Symbol</th><th>Meaning</th><th>Formula</th><th>Value (dp)</th></tr></thead><tbody id="t"></tbody></table>
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = [['sw','Screen width',411],['pad','Side padding',12],['mw','Max item width',96],
+  ['h','Bar height',60],['n','Items',5],['ri','RISE',0.2],['fi','FILLET',0.2],['ci','CIRCLE',0.82],['bl','BLOB (blob radius)',0.5]];
+$('f').innerHTML = FIELDS.map(([id,label,v]) =>
+  `<div><label for="${id}">${label}</label><input id="${id}" type="number" min="0" step="${v < 1 ? 0.01 : 1}" value="${v}"></div>`).join('');
+
+let sel = 1;
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+const round = v => Math.round(v * 10) / 10;
+
+function draw() {
+  const screen = num('sw') || 1, pad = num('pad'), n = Math.max(2, Math.round(num('n')));
+  const W = Math.max(1, Math.min(screen - 2 * pad, num('mw') * n));
+  let H = num('h') || 1;
+  if ($('auto').checked) {
+    const slot = W / n;
+    H = Math.min(Math.max(Math.min(slot * 0.85, W * 0.16), 48), H, slot);
+  }
+  sel = Math.min(sel, n - 1);
+  if ($('pos').children.length !== n)
+    $('pos').innerHTML = Array.from({length: n}, (_, i) => `<button data-i="${i}">${i + 1}</button>`).join('');
+  [...$('pos').children].forEach((b, i) => b.setAttribute('aria-pressed', i === sel));
+
+  const p = +$('p').value;
+  $('po').textContent = p.toFixed(2);
+  const R = H / 2, f = H * num('fi'), rise = H * num('ri'), c = H * num('ci') / 2;
+  const lifted = Math.max(H * num('bl'), R - rise);
+  const spacing = (W - H) / (n - 1);
+
+  const item = i => {
+    const q = i === sel ? p : 0, cx = R + spacing * i, cy = R - rise * q;
+    const r = R + (lifted - R) * q, e = Math.max(0, r - cy), under = e * (2 * r + 2 * f - e);
+    const reach = Math.sqrt(Math.max(0, under)), t = r / (r + f || 1);
+    return {cx, cy, r, e, reach, detached: under < 0, tx: reach * t, ty: cy + (-f - cy) * t,
+            angle: Math.atan2(cy + f, reach) * 180 / Math.PI};
+  };
+
+  let path = `M0 ${R}`;
+  for (let i = 0; i < n; i++) {
+    const a = item(i), first = i === 0, last = i === n - 1, mid = (R + a.cy) / 2;
+    if (first) path += `C0 ${mid} ${a.cx - a.r} ${mid} ${a.cx - a.r} ${a.cy}`;
+    else path += `L${a.cx - a.reach} 0A${f} ${f} 0 0 0 ${a.cx - a.tx} ${a.ty}`;
+    const sweep = (last ? 0 : -a.angle) - (first ? -180 : a.angle - 180);
+    path += `A${a.r} ${a.r} 0 ${sweep > 180 ? 1 : 0} 1 ${last ? a.cx + a.r : a.cx + a.tx} ${last ? a.cy : a.ty}`;
+    if (last) path += `C${a.cx + a.r} ${mid} ${W} ${mid} ${W} ${R}`;
+    else path += `A${f} ${f} 0 0 0 ${a.cx + a.reach} 0`;
+  }
+  path += `A${R} ${R} 0 0 1 ${W - R} ${H}L${R} ${H}A${R} ${R} 0 0 1 0 ${R}Z`;
+
+  const s = item(sel), dir = sel === n - 1 ? -1 : 1;
+  const k = Math.min(840 / screen, 4), x0 = (screen - W) / 2;
+  const top = Math.max(s.r - s.cy, 2 * f, 0), bottom = Math.max(H, s.cy + s.r);
+  const X = 30 + x0 * k, Y = 34 + top * k, height = Y + bottom * k + 46;
+
+  const ns = 'vector-effect="non-scaling-stroke"';
+  const circle = (x, y, r, stroke, fill = 'none', dash = '') =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-dasharray="${dash}" ${ns}/>`;
+  const line = (x1, y1, x2, y2, color, w = 3, dash = '') =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${w}" stroke-dasharray="${dash}" ${ns}/>`;
+
+  let g = `<path d="${path}" fill="#0F6E56"/>`;
+  for (let i = 0; i < n; i++) {
+    const a = item(i);
+    g += i === sel ? circle(a.cx, a.cy, c, 'none', '#E1F5EE') : circle(a.cx, R, c, '#9FE1CB', 'none', '4 4');
+  }
+  g += circle(s.cx, s.cy, s.r, '#D85A30', 'none', '6 5');
+  const fx = s.cx + dir * s.reach;
+  if (s.e > 0) {
+    if (sel > 0) g += circle(s.cx - s.reach, -f, f, '#BA7517', 'none', '5 4');
+    if (sel < n - 1) g += circle(s.cx + s.reach, -f, f, '#BA7517', 'none', '5 4');
+    g += line(s.cx, s.cy, fx, -f, '#8c959f', 1.5, '3 4')
+      + line(fx, -f, s.cx + dir * s.tx, s.ty, '#EF9F27')
+      + line(s.cx, 0, fx, 0, '#378ADD')
+      + line(s.cx, s.cy - s.r, s.cx, 0, '#7F77DD');
+  }
+  const rx = s.cx - s.r * 0.866, ry = s.cy + s.r * 0.5;
+  g += line(s.cx, s.cy, rx, ry, '#D85A30')
+    + line(s.cx, s.cy, s.cx + c * 0.866, s.cy + c * 0.5, '#1f2328')
+    + line(s.cx, R, s.cx, s.cy, '#D4537E');
+
+  let text = `<text x="30" y="20">screen ${round(screen)} · bar ${round(W)} × ${round(H)}</text>`;
+  for (let i = 0; i < n; i++) {
+    if (spacing * k < 50 && i !== sel) continue;
+    const x = X + (R + spacing * i) * k, y = Y + bottom * k;
+    text += `<text x="${x}" y="${y + 18}" text-anchor="middle">${i + 1}</text>`
+          + `<text x="${x}" y="${y + 34}" text-anchor="middle">x ${round(x0 + R + spacing * i)}</text>`;
+  }
+  $('s').setAttribute('viewBox', `0 0 900 ${height}`);
+  $('s').innerHTML = `<g transform="translate(${X} ${Y}) scale(${k})">${g}</g>` + text;
+  $('warn').textContent = s.detached ? 'The blob has detached from the bar: lower RISE.'
+    : spacing < 2 * c ? 'The inner circles overlap: lower CIRCLE or Items, or widen the bar.' : '';
+
+  const rows = [
+    ['#8c959f', 'H', 'Bar height', 'input or auto', H],
+    ['#8c959f', 'R', 'End radius', 'H / 2', R],
+    ['#D85A30', 'Rb', 'Blob radius now', 'R → H × BLOB, by p', s.r],
+    ['#D4537E', 'd', 'Lift', 'H × RISE × p', rise * p],
+    ['#7F77DD', 'e', 'Height above the bar', 'Rb − R + d', s.e],
+    ['#BA7517', 'f', 'Fillet radius', 'H × FILLET', f],
+    ['#378ADD', 'reach', 'Blob centre to join end', '√(e × (2Rb + 2f − e))', s.reach],
+    ['#1f2328', 'c', 'Inner circle radius', 'H × CIRCLE / 2', c],
+    ['#0F6E56', 'W', 'Bar width', 'min(screen − 2 × pad, max × n)', W],
+    ['#9FE1CB', 's', 'Item spacing', '(W − H) / (n − 1)', spacing]
+  ];
+  $('t').innerHTML = rows.map(([color, sym, meaning, formula, v]) =>
+    `<tr><td><i style="background:${color}"></i>${sym}</td><td>${meaning}</td><td>${formula}</td><td>${round(v)}</td></tr>`).join('');
+}
+
+$('pos').addEventListener('click', ev => { if (ev.target.dataset.i) { sel = +ev.target.dataset.i; draw(); } });
+document.addEventListener('input', draw);
+$('auto').addEventListener('change', draw);
+draw();
+</script>
+</body>
+</html>
