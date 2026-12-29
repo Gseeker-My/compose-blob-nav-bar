@@ -34,6 +34,11 @@ fun AppNavigation() {
 
 See [`BlobNavigationBarExample.kt`](src/commonMain/kotlin/dev/gseeker/blobnavbar/BlobNavigationBarExample.kt) for a complete minimal example. Put the bar at the bottom of your screen; it accounts for safe drawing insets itself.
 
+## Documentation
+
+- [Interactive blob geometry](docs/index.html)
+- [Static nav bar geometry SVG](docs/navbar-geometry.svg)
+
 ## Customize
 
 The bar uses `MaterialTheme.colorScheme.primary` for the bar and indicator, `background` for the selected circle, and `primaryContainer` for inactive icons. Wrap your app in `MaterialTheme` to customize its appearance. Adjust `navBarHeight` and `navBarPadding` in the source to change the overall dimensions.
