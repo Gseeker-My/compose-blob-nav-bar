@@ -67,8 +67,9 @@ fun BlobNavigationBar(
 
 ## Documentation
 
-- [![Nav bar blob geometry](docs/preview.png)](https://gseeker-my.github.io/compose-blob-nav-bar/) - **[Launch Interactive Blob Geometry Tool](https://gseeker-my.github.io/compose-blob-nav-bar/)**
-- ![App preview](docs/navbar-geometry.svg)
+**[Launch the Interactive Blob Geometry Tool](https://gseeker-my.github.io/compose-blob-nav-bar/)**
+
+![App preview](docs/navbar-geometry.svg)
 
 ## Customize
 
