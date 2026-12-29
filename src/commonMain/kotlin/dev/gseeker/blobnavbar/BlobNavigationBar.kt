@@ -172,7 +172,7 @@ private fun Path.addNavBarOutline(size: Size, progress: List<Float>) {
         val bulge = (blob - centerY).coerceAtLeast(0f)
         val sideMiddle = (radius + centerY) / 2
         val reach = sqrt(bulge * (2 * blob + 2 * fillet - bulge))
-        val angle = Math.toDegrees(atan2(centerY + fillet, reach).toDouble()).toFloat()
+        val angle = (atan2(centerY + fillet, reach)*180/ PI).toFloat()
 
         if (isFirst) {
             cubicTo(0f, sideMiddle, centerX - blob, sideMiddle, centerX - blob, centerY)
