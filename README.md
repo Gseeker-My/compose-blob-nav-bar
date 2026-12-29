@@ -36,8 +36,11 @@ See [`BlobNavigationBarExample.kt`](src/commonMain/kotlin/dev/gseeker/blobnavbar
 
 ## Documentation
 
-- [Interactive blob geometry](docs/index.html)
-- [Static nav bar geometry SVG](docs/navbar-geometry.svg)
+- [![Nav bar blob geometry](docs/preview.png)](https://gseeker-my.github.io/compose-blob-nav-bar/)
+
+**[Launch Interactive Blob Geometry Tool](https://gseeker-my.github.io/compose-blob-nav-bar/)**
+
+- ![App Preview](docs/navbar-geometry.svg)
 
 ## Customize
 
