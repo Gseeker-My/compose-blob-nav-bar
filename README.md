@@ -77,7 +77,7 @@ The bar uses `MaterialTheme.colorScheme.primary` for the bar and indicator, `bac
 
 Adjust `navBarHeight` and `navBarPadding` in `BlobNavigationBar.kt`, or use `maxBarHeight` and `maxItemWidth` on `BlobNavigationBar`, to change the dimensions.
 
-This component is adapted from the navigation bar in [Gseeker-My/Talosha](https://github.com/Gseeker-My/Talosha/blob/Master/composeApp/src/commonMain/kotlin/com/example/talosha/core/navigation/MainScreenNavBar.kt), with app-specific route, item, and theme dependencies removed.
+
 
 ## License
 
